@@ -18,6 +18,8 @@ def Inkproof.Float.Float.onRat : (Float → Float) → Rat → Rat
 theorem Inkproof.Float.Float.onRat_eq : ∀ (f : Float → Float) (r : Rat), Inkproof.Float.Float.onRat f r = (Inkproof.Float.Float.toRat (f r.toFloat)).getD 0
 theorem Inkproof.Float.Float.onRat_of_toRat_eq_none : ∀ {f : Float → Float} {r : Rat}, Inkproof.Float.Float.toRat (f r.toFloat) = Option.none → Inkproof.Float.Float.onRat f r = 0
 theorem Inkproof.Float.Float.onRat_of_toRat_eq_some : ∀ {f : Float → Float} {r q : Rat}, Inkproof.Float.Float.toRat (f r.toFloat) = Option.some q → Inkproof.Float.Float.onRat f r = q
+theorem Inkproof.Float.Float.toBits_eq_iff : ∀ {x y : Float}, x.toBits = y.toBits ↔ x = y
+theorem Inkproof.Float.Float.toBits_injective : ∀ {x y : Float}, x.toBits = y.toBits → x = y
 def Inkproof.Float.Float.toRat : Float → Option Rat
 theorem Inkproof.Float.Float.toRat_eq_value : ∀ (x : Float), Inkproof.Float.Float.toRat x = Inkproof.Float.unpackedValue x.toModel.unpack
 theorem Inkproof.Float.Float.toRat_mono : ∀ {x y : Float} {a b : Rat}, Inkproof.Float.Float.toRat x = Option.some a → Inkproof.Float.Float.toRat y = Option.some b → x ≤ y → a ≤ b
@@ -37,6 +39,8 @@ def Inkproof.Float.Float32.toRat : Float32 → Option Rat
 theorem Inkproof.Float.Float32.toRat_eq_value : ∀ (x : Float32), Inkproof.Float.Float32.toRat x = Inkproof.Float.unpackedValue x.toModel.unpack
 theorem Inkproof.Float.Float32.toRat_mono : ∀ {x y : Float32} {a b : Rat}, Inkproof.Float.Float32.toRat x = Option.some a → Inkproof.Float.Float32.toRat y = Option.some b → x ≤ y → a ≤ b
 theorem Inkproof.Float.Float32.toRat_ofNat : ∀ {n : Nat}, n < 2 ^ 24 → Inkproof.Float.Float32.toRat (OfNat.ofNat n) = Option.some ↑n
+theorem Inkproof.Float.FloatArray.eq_iff_bits : ∀ {a b : FloatArray}, a = b ↔ a.size = b.size ∧ ∀ (i : Nat) (ha : i < a.size) (hb : i < b.size), (a.get i ha).toBits = (b.get i hb).toBits
+theorem Inkproof.Float.FloatArray.repr_eq : ∀ (a : FloatArray) (p : Nat), Repr.reprPrec a p = Repr.addAppParen (Std.Format.text "FloatArray.mk " ++ repr a.data) p
 structure Inkproof.Float.FloatFormat : Type
 def Inkproof.Float.FloatFormat.Approx : Inkproof.Float.FloatFormat → Option Rat → Rat → Prop
 theorem Inkproof.Float.FloatFormat.Approx.abs_le : ∀ {f : Inkproof.Float.FloatFormat} {z : Option Rat} {r : Rat}, f.Approx z r → ∃ q, z = Option.some q ∧ (q - r).abs ≤ r.abs * (Inkproof.Float.scaleTwoPow 1 ↑f.prec)⁻¹
@@ -71,8 +75,10 @@ def Inkproof.Float.clamp : {α : Type u} → [inst : LT α] → [DecidableLT α]
 axiom Inkproof.Float.float32_rounding_model : (∀ (x y : Float32) (a b : Rat), Inkproof.Float.Float32.toRat x = Option.some a → Inkproof.Float.Float32.toRat y = Option.some b → (Inkproof.Float.FloatFormat.binary32.NormalRange (a + b) → Inkproof.Float.Float32.Approximates (x + y) (a + b)) ∧ (Inkproof.Float.FloatFormat.binary32.NormalRange (a - b) → Inkproof.Float.Float32.Approximates (x - y) (a - b)) ∧ (Inkproof.Float.FloatFormat.binary32.NormalRange (a * b) → Inkproof.Float.Float32.Approximates (x * y) (a * b)) ∧ (b ≠ 0 → Inkproof.Float.FloatFormat.binary32.NormalRange (a / b) → Inkproof.Float.Float32.Approximates (x / y) (a / b))) ∧ ∀ (x y z : Float32) (a b c : Rat), Inkproof.Float.Float32.toRat x = Option.some a → Inkproof.Float.Float32.toRat y = Option.some b → Inkproof.Float.Float32.toRat z = Option.some c → Inkproof.Float.FloatFormat.binary32.NormalRange (a * b + c) → Inkproof.Float.Float32.Approximates (x.fma y z) (a * b + c)
 theorem Inkproof.Float.float_le_linear : (∀ (x : Float), Inkproof.Float.Float.IsOrdered x → x ≤ x) ∧ (∀ (x y z : Float), Inkproof.Float.Float.IsOrdered x → Inkproof.Float.Float.IsOrdered y → Inkproof.Float.Float.IsOrdered z → x ≤ y → y ≤ z → x ≤ z) ∧ (∀ (x y : Float), Inkproof.Float.Float.IsOrdered x → Inkproof.Float.Float.IsOrdered y → x ≤ y → y ≤ x → x = y) ∧ ∀ (x y : Float), Inkproof.Float.Float.IsOrdered x → Inkproof.Float.Float.IsOrdered y → x ≤ y ∨ y ≤ x
 axiom Inkproof.Float.float_rounding_model : (∀ (x y : Float) (a b : Rat), Inkproof.Float.Float.toRat x = Option.some a → Inkproof.Float.Float.toRat y = Option.some b → (Inkproof.Float.NormalRange (a + b) → Inkproof.Float.Float.Approximates (x + y) (a + b)) ∧ (Inkproof.Float.NormalRange (a - b) → Inkproof.Float.Float.Approximates (x - y) (a - b)) ∧ (Inkproof.Float.NormalRange (a * b) → Inkproof.Float.Float.Approximates (x * y) (a * b)) ∧ (b ≠ 0 → Inkproof.Float.NormalRange (a / b) → Inkproof.Float.Float.Approximates (x / y) (a / b))) ∧ ∀ (x y z : Float) (a b c : Rat), Inkproof.Float.Float.toRat x = Option.some a → Inkproof.Float.Float.toRat y = Option.some b → Inkproof.Float.Float.toRat z = Option.some c → Inkproof.Float.NormalRange (a * b + c) → Inkproof.Float.Float.Approximates (x.fma y z) (a * b + c)
+instance Inkproof.Float.instDecidableEqFloatArray_inkproof : DecidableEq FloatArray
 instance Inkproof.Float.instDecidableNormalRange : (f : Inkproof.Float.FloatFormat) → (r : Rat) → Decidable (f.NormalRange r)
 instance Inkproof.Float.instDecidableNormalRange_1 : (r : Rat) → Decidable (Inkproof.Float.NormalRange r)
+instance Inkproof.Float.instReprFloatArray_inkproof : Repr FloatArray
 def Inkproof.Float.maxFloat : Rat
 def Inkproof.Float.minNormalFloat : Rat
 def Inkproof.Float.negZeroBits : UInt64

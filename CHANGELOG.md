@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.0
+
+- `DecidableEq FloatArray` and `Repr FloatArray`, equal by bits, and a public `Float.toBits_injective`.
+
 ## v0.8.1
 
 - The README names no release version in its `require` example.

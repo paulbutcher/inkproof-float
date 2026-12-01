@@ -25,6 +25,7 @@ then `import Inkproof.Float`.
 - Clamp a value into a range: `Float.clamp lo hi x` (any type with a decidable `<`), with `rat_clamp_eq_max_min`, `rat_clamp_mem` (the result lies in `[lo, hi]`) and `rat_clamp_sq_le` (it is the nearest point of the range).
 - Convert a rational to the nearest `Float`: `Rat.toFloat`, with `Rat.approximates_toFloat` (within half an ulp when numerator and denominator are below 2^53), and `Float.toRat_neg` (negation is exact).
 - Run a float function on a rational, or use a float function as a rational function; NaN and infinity become 0: `Float.onRat`, with `Float.onRat_eq` and `Float.onRat_of_toRat_eq_none`.
+- Equality and printing of a `FloatArray` by the bits of its elements (NaN equals itself, `0.0` differs from `-0.0`): `DecidableEq FloatArray` with `FloatArray.eq_iff_bits`, `Repr FloatArray` with `FloatArray.repr_eq`, and `Float.toBits_injective`, `Float.toBits_eq_iff`.
 - The bit pattern of negative zero: `negZeroBits`.
 
 Part of Inkproof. Released under the Apache 2.0 license; see `LICENSE`.

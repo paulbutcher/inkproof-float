@@ -191,8 +191,15 @@ def onRatMapsNonFinite : TestCase := .mk "Float.onRat maps NaN and infinity to 0
   check (Float.onRat (fun x => x / 0.0 - x / 0.0) 1 == 0) "NaN"
   check (Float.onRat (fun x => x * 2.0) (3 / 4) == 3 / 2) "finite"
 
+def floatArrayEqIsByBits : TestCase := .mk "FloatArray equality is by bits and Repr prints the array" do
+  let nan : Float := 0.0 / 0.0
+  check (decide (FloatArray.mk #[nan, 1.0] = FloatArray.mk #[nan, 1.0])) "NaN equals itself"
+  check (!decide (FloatArray.mk #[0.0] = FloatArray.mk #[-0.0])) "0.0 differs from -0.0"
+  check (!decide (FloatArray.mk #[1.0] = FloatArray.mk #[1.0, 2.0])) "sizes differ"
+  check (toString (repr (FloatArray.mk #[1.0])) == "FloatArray.mk #[1.000000]") "repr"
+
 def tests : List TestCase :=
-  [onRatMapsNonFinite, ratToFloatRounds, ofFloatRejectsOnlyNaN, orderHolds, toRatValues, roundingModelHolds, fmaRounds, literalsExact,
+  [floatArrayEqIsByBits, onRatMapsNonFinite, ratToFloatRounds, ofFloatRejectsOnlyNaN, orderHolds, toRatValues, roundingModelHolds, fmaRounds, literalsExact,
     roundingModel32Holds, literals32Exact]
 
 /-! The rounding-constant lemmas instantiate at both formats; the scale of binary64 and binary32 is
