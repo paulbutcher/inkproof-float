@@ -26,6 +26,7 @@ then `import Inkproof.Float`.
 - Convert a rational to the nearest `Float`: `Rat.toFloat`, with `Rat.approximates_toFloat` (within half an ulp when numerator and denominator are below 2^53), and `Float.toRat_neg` (negation is exact).
 - Run a float function on a rational, or use a float function as a rational function; NaN and infinity become 0: `Float.onRat`, with `Float.onRat_eq` and `Float.onRat_of_toRat_eq_none`.
 - Equality and printing of a `FloatArray` by the bits of its elements (NaN equals itself, `0.0` differs from `-0.0`): `DecidableEq FloatArray` with `FloatArray.eq_iff_bits`, `Repr FloatArray` with `FloatArray.repr_eq`, and `Float.toBits_injective`, `Float.toBits_eq_iff`.
+- Convert a `Float` to a natural number or an integer, truncating toward zero and saturating (NaN gives 0, `+∞` the largest `UInt64` or `Int64`, negatives 0 for `toNat`): `Float.toNat`, `Float.toInt`, with `toNat_of_toRat`, `toInt_of_toRat` (the value from the exact `Float.toRat`), `toNat_of_toRat_natCast`, `toInt_of_toRat_intCast` (exact integers in range), `toNat_of_isNaN`, `toNat_of_posInf`, `toNat_of_negInf` (and the `toInt` versions) and `toNat_mono`, `toInt_mono`.
 - The bit pattern of negative zero: `negZeroBits`.
 
 Part of Inkproof. Released under the Apache 2.0 license; see `LICENSE`.

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.10.0
+
+- `Float.toNat` and `Float.toInt`, truncating and saturating conversions with theorems for the exact value, NaN, the infinities and monotonicity.
+
 ## v0.9.0
 
 - `DecidableEq FloatArray` and `Repr FloatArray`, equal by bits, and a public `Float.toBits_injective`.

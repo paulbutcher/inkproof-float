@@ -9,6 +9,7 @@
 - A `FloatFormat` (precision and largest exponent) parameterises `maxFloat`, `minNormalFloat`, `NormalRange` and `Approx`; `binary64` and `binary32` are its instances, and `Float.Approximates` and `Float32.Approximates` are `Approx` of each. `Approx.rel`, `Approx.error_step` and `Approx.ulps` are stated once over any format. The unparameterised `maxFloat`, `minNormalFloat` and `NormalRange` stay as binary64.
 - `Inkproof.Float.Exact` proves from Lean's model that `≤` agrees with the exact values and that integer literals below `2 ^ prec` are exact, for both formats. `Inkproof.Float.Axioms` holds the one axiom per format the library adds (FP-3, FP-5); what stays trusted is that Lean's compiled float operations match the model.
 - Tests check the model against compiled code, natively and under Lasm: that `ofFloat?` keeps the value and removes `-0.0` (rejecting exactly NaN is proved), that `float_le_linear` holds of the platform's floats, and that the order, the literals and both rounding axioms do.
+- `Float.toNat` and `Float.toInt` are `toUInt64.toNat` and `toInt64.toInt`; Lean defines those through `UnpackedFloat.toInt`, so the theorems are about the exact value `Float.toRat`. `Float.floor`, `ceil` and `round` are opaque in core with no model, so nothing relates them to `Rat.floor`; a caller composes the conversion with `Float.toRat` of the rounded float instead.
 
 ### Proving the rest of `float_rounding_model`
 

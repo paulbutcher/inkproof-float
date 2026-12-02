@@ -198,7 +198,28 @@ def floatArrayEqIsByBits : TestCase := .mk "FloatArray equality is by bits and R
   check (!decide (FloatArray.mk #[1.0] = FloatArray.mk #[1.0, 2.0])) "sizes differ"
   check (toString (repr (FloatArray.mk #[1.0])) == "FloatArray.mk #[1.000000]") "repr"
 
+def conversionsMatchModel : TestCase := .mk "toNat and toInt of the compiled floats follow the model" <|
+  forAll 2000 genFloat fun x => do
+    match Float.toRat x with
+    | some q =>
+      let t : Int := if 0 ≤ q then q.floor else q.ceil
+      check (x.toNat == min q.floor.toNat (2 ^ 64 - 1)) s!"toNat {x.toNat}"
+      check (x.toInt == max (-2 ^ 63) (min (2 ^ 63 - 1) t)) s!"toInt {x.toInt}"
+    | none =>
+      if x.isNaN then
+        check (x.toNat == 0 && x.toInt == 0) "NaN"
+      else if 0 ≤ x then
+        check (x.toNat == 2 ^ 64 - 1 && x.toInt == 2 ^ 63 - 1) "+inf"
+      else
+        check (x.toNat == 0 && x.toInt == -2 ^ 63) "-inf"
+
+def conversionsMonotone : TestCase := .mk "toNat and toInt are monotone on the compiled floats" <|
+  forAll 2000 finitePair fun (x, y) =>
+    let (a, b) := if x ≤ y then (x, y) else (y, x)
+    if a ≤ b then check (a.toNat ≤ b.toNat && a.toInt ≤ b.toInt) s!"{a} {b}" else pure ()
+
 def tests : List TestCase :=
+  [conversionsMatchModel, conversionsMonotone] ++
   [floatArrayEqIsByBits, onRatMapsNonFinite, ratToFloatRounds, ofFloatRejectsOnlyNaN, orderHolds, toRatValues, roundingModelHolds, fmaRounds, literalsExact,
     roundingModel32Holds, literals32Exact]
 

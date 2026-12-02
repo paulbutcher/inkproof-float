@@ -20,6 +20,20 @@ theorem Inkproof.Float.Float.onRat_of_toRat_eq_none : ∀ {f : Float → Float} 
 theorem Inkproof.Float.Float.onRat_of_toRat_eq_some : ∀ {f : Float → Float} {r q : Rat}, Inkproof.Float.Float.toRat (f r.toFloat) = Option.some q → Inkproof.Float.Float.onRat f r = q
 theorem Inkproof.Float.Float.toBits_eq_iff : ∀ {x y : Float}, x.toBits = y.toBits ↔ x = y
 theorem Inkproof.Float.Float.toBits_injective : ∀ {x y : Float}, x.toBits = y.toBits → x = y
+def Inkproof.Float.Float.toInt : Float → Int
+theorem Inkproof.Float.Float.toInt_mono : ∀ {x y : Float}, x ≤ y → Inkproof.Float.Float.toInt x ≤ Inkproof.Float.Float.toInt y
+theorem Inkproof.Float.Float.toInt_of_isNaN : ∀ {x : Float}, x.isNaN = Bool.true → Inkproof.Float.Float.toInt x = 0
+theorem Inkproof.Float.Float.toInt_of_negInf : ∀ {x : Float}, x.isInf = Bool.true → ¬0 ≤ x → Inkproof.Float.Float.toInt x = -2 ^ 63
+theorem Inkproof.Float.Float.toInt_of_posInf : ∀ {x : Float}, x.isInf = Bool.true → 0 ≤ x → Inkproof.Float.Float.toInt x = 2 ^ 63 - 1
+theorem Inkproof.Float.Float.toInt_of_toRat : ∀ {x : Float} {q : Rat}, Inkproof.Float.Float.toRat x = Option.some q → Inkproof.Float.Float.toInt x = Max.max (-2 ^ 63) (Min.min (2 ^ 63 - 1) (if 0 ≤ q then q.floor else q.ceil))
+theorem Inkproof.Float.Float.toInt_of_toRat_intCast : ∀ {x : Float} {z : Int}, Inkproof.Float.Float.toRat x = Option.some ↑z → -2 ^ 63 ≤ z → z ≤ 2 ^ 63 - 1 → Inkproof.Float.Float.toInt x = z
+def Inkproof.Float.Float.toNat : Float → Nat
+theorem Inkproof.Float.Float.toNat_mono : ∀ {x y : Float}, x ≤ y → Inkproof.Float.Float.toNat x ≤ Inkproof.Float.Float.toNat y
+theorem Inkproof.Float.Float.toNat_of_isNaN : ∀ {x : Float}, x.isNaN = Bool.true → Inkproof.Float.Float.toNat x = 0
+theorem Inkproof.Float.Float.toNat_of_negInf : ∀ {x : Float}, x.isInf = Bool.true → ¬0 ≤ x → Inkproof.Float.Float.toNat x = 0
+theorem Inkproof.Float.Float.toNat_of_posInf : ∀ {x : Float}, x.isInf = Bool.true → 0 ≤ x → Inkproof.Float.Float.toNat x = 2 ^ 64 - 1
+theorem Inkproof.Float.Float.toNat_of_toRat : ∀ {x : Float} {q : Rat}, Inkproof.Float.Float.toRat x = Option.some q → Inkproof.Float.Float.toNat x = Min.min q.floor.toNat (2 ^ 64 - 1)
+theorem Inkproof.Float.Float.toNat_of_toRat_natCast : ∀ {x : Float} {n : Nat}, Inkproof.Float.Float.toRat x = Option.some ↑n → n < 2 ^ 64 → Inkproof.Float.Float.toNat x = n
 def Inkproof.Float.Float.toRat : Float → Option Rat
 theorem Inkproof.Float.Float.toRat_eq_value : ∀ (x : Float), Inkproof.Float.Float.toRat x = Inkproof.Float.unpackedValue x.toModel.unpack
 theorem Inkproof.Float.Float.toRat_mono : ∀ {x y : Float} {a b : Rat}, Inkproof.Float.Float.toRat x = Option.some a → Inkproof.Float.Float.toRat y = Option.some b → x ≤ y → a ≤ b

@@ -174,6 +174,33 @@ theorem beq_zero_of_isNaN {x : Float} (h : x.isNaN = true) : (x == 0) = false :=
   cases hu : x.toModel.unpack <;> simp_all [Float.Model.UnpackedFloat.isNaN]
   decide
 
+theorem compare_le {u v : UnpackedFloat} {i j : Int} (hu : Canon u) (hv : Canon v)
+    (hi : ukey u = some i) (hj : ukey v = some j) :
+    ((u.compare v).any (·.isLE) = true ↔ i ≤ j) := by
+  rcases u with (_|_) | _ | (_|_) | ⟨(_|_), m, e, hm⟩ <;>
+  rcases v with (_|_) | _ | (_|_) | ⟨(_|_), m', e', hm'⟩ <;>
+  simp only [ukey, Canon, Option.some.injEq, reduceCtorEq] at hi hj hu hv <;>
+  subst hi hj <;>
+  first
+  | (by_cases h1 : e < e' <;> by_cases h2 : e = e' <;> by_cases h3 : m < m' <;> by_cases h4 : m = m' <;>
+      simp [UnpackedFloat.compare, Sign.apply, Ordering.then, Ordering.isLE, Ordering.swap, compare,
+        compareOfLessAndEq, h1, h2, h3, h4] <;> omega)
+  | (simp [UnpackedFloat.compare, Sign.apply, Ordering.isLE, compare] <;> omega)
+
+theorem le_iff_key {x y : Float} (hx : x.isNaN = false) (hy : y.isNaN = false) :
+    x ≤ y ↔ K x.toBits.toNat ≤ K y.toBits.toNat := by
+  have key : ∀ z : Float, z.isNaN = false →
+      Canon z.toModel.unpack ∧ ukey z.toModel.unpack = some (K z.toBits.toNat) := by
+    intro z hz
+    rcases unpack_key z.toBits.toBitVec with h | h
+    · have h' : UnpackedFloat.unpack Format.binary64 z.toModel.toBits.toBitVec = .notANumber := h
+      simp only [Float.isNaN, Float.Model.isNaN, Float.Model.unpack, h'] at hz
+      cases hz
+    · exact h
+  obtain ⟨cx, kx⟩ := key x hx
+  obtain ⟨cy, ky⟩ := key y hy
+  exact compare_le cx cy kx ky
+
 end Internal.FloatModel
 
 end Inkproof.Float
